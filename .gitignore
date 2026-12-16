@@ -7,22 +7,21 @@ venv/
 # Jupyter
 .ipynb_checkpoints/
 
-
+# Variables de entorno
 .env
 
-# Data
+# Datos (no se suben: brutos y generados por el pipeline)
 Data/*.csv
+Data/raw/
+Data/processed/
 
-# Excel / OneDrive
-~$*
+# Material local de clase
+informacion/
 
-# Editor y Windows
+# Sistema / editores / OneDrive
+.DS_Store
 .vscode/
 desktop.ini
 Thumbs.db
-umbs.db
-desktop.ini
-
-# OneDrive 
 ~$*
 *.tmp
