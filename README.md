@@ -62,6 +62,53 @@ Técnicos:
 
 El modelo tiene límites: de cada 100 clientes marcados incumplen unos 25, se quedan sin detectar unos 70 de cada 100 incumplimientos y con los pensionistas detecta muy pocos.
 
+## Arquitectura y organización
+
+### Esquema
+```mermaid
+flowchart LR
+    A[CSV originales<br>clientes y tarjetas] --> B[Ingesta<br>notebook 01]
+    B --> C[Calidad<br>notebook 02]
+    C --> D[Integración<br>notebook 03]
+    D --> E[Análisis y KPIs<br>notebook 04]
+    D --> F[Modelo<br>notebook 05]
+    D --> G[Exportación<br>notebook 06]
+    E --> G
+    F --> G
+    G --> H[Dashboard<br>Tableau Public]
+```
+
+Los notebooks 01 a 06 se ejecutan dentro de un contenedor Docker. Los datos intermedios se guardan en Parquet en `Data/processed/` y los ficheros del dashboard en `Data/tableau/`. Ninguno se sube al repositorio.
+
+### Por qué estas herramientas
+| Herramienta | Para qué | Por qué |
+|---|---|---|
+| Docker | Entorno de trabajo | Todo el equipo usa las mismas versiones |
+| PySpark | Carga, calidad e integración | Es la herramienta de la asignatura y permite crecer si hay más datos |
+| Parquet | Guardar datos intermedios | Conserva los tipos y se lee más rápido que CSV |
+| pandas y scikit-learn | Modelo | La tabla final tiene una fila por cliente y cabe en memoria |
+| Tableau Public | Dashboard | Es gratuito y permite filtrar de forma visual |
+| GitHub | Trabajo en equipo | Ramas, pull requests e historial |
+
+### Equipo y tareas
+| Persona | Tareas |
+|---|---|
+| Alfredo | Ingesta, calidad e integración de datos (notebooks 01 a 03) |
+| Beltrán | Análisis exploratorio, KPIs y modelo (notebooks 04 y 05), versiones de Docker e integración de ramas |
+| Hind | Arquitectura inicial, exportación y dashboard (notebook 06), script de ejecución, reproducibilidad y documentación |
+
+### Calendario
+| Fechas (2026) | Trabajo |
+|---|---|
+| 23 y 29 de noviembre | Repositorio y entorno inicial |
+| 16 y 17 de diciembre | Ingesta, calidad e integración |
+| 18 de diciembre | Análisis exploratorio y modelo |
+| 19 y 20 de diciembre | Dashboard y documentación |
+| Pendiente | Memoria y presentación |
+
+### Forma de trabajar
+Cada tarea se hace en una rama `feature/` o `fix/`. Los cambios pasan a `test` mediante pull request y, cuando todo está revisado, a `main`.
+
 ## Cómo ejecutar el proyecto
 
 ### Antes de empezar
