@@ -1,44 +1,118 @@
 # HinData
-FinPlus Analytics Challenge: solución de analítica de clientes para una entidad financiera ficticia. Pipeline reproducible en PySpark (Docker), calidad de datos, EDA y KPIs, modelo de Machine Learning evaluado frente a un baseline y dashboard ejecutivo. Fundamentos de Big Data 
+FinPlus Analytics Challenge: analítica de clientes para una entidad financiera ficticia. Proyecto de la asignatura Fundamentos de Big Data.
 
-## Dashboard (Tableau)
-El dashboard se hace en Tableau Desktop con los ficheros que genera el notebook `06_export_tableau.ipynb`.
+## El problema de negocio
 
-### Generar los ficheros
-Desde la raíz del proyecto, en PowerShell. La primera vez, o después de cambiar `docker/requirements.txt`, hay que construir la imagen:
+### Situación
+FinPlus tiene 162.977 clientes y un 8,12 % de ellos tiene un contrato con incumplimiento. Ya usa sus propios scorings, pero quiere saber si con sus datos puede detectar mejor a los clientes con más riesgo para decidir a quién revisar primero.
+
+### Decisión que queremos apoyar
+Cuando un cliente sale marcado como de riesgo, un gestor revisa su expediente antes de conceder o ampliar un producto. El modelo ordena las revisiones, no aprueba ni rechaza a nadie.
+
+### Alcance
+Incluye:
+- Carga, calidad e integración de los datos de clientes y de tarjetas.
+- Análisis exploratorio e indicadores de la cartera.
+- Un modelo que estima el riesgo de incumplimiento, comparado con referencias.
+- Un dashboard para presentar los resultados.
+
+No incluye:
+- Decisiones automáticas de crédito.
+- Puesta en producción ni actualización en tiempo real.
+- Predecir cuándo se producirá un incumplimiento, porque los datos no tienen esa fecha.
+
+### Preguntas
+1. ¿Cómo es la cartera y en qué grupos hay más incumplimiento?
+2. ¿Se puede identificar el riesgo mejor que con el scoring proactivo?
+3. ¿Cuántos incumplimientos se encuentran revisando solo una parte de los clientes?
+4. ¿Trata el modelo de forma distinta a algunos grupos?
+
+### Restricciones
+- Los datos son ficticios y son los únicos disponibles.
+- No hay fecha del incumplimiento, así que la validación no puede ser temporal.
+- Solo se pueden usar variables conocidas en el momento de contratar.
+- El pipeline tiene que funcionar en un ordenador normal con Docker.
+
+### Hipótesis
+| Hipótesis | Resultado |
+|---|---|
+| Un modelo de Machine Learning ordena el riesgo mejor que el scoring proactivo | Se cumple: PR-AUC de 0,214 frente a 0,163 |
+| La tasa de incumplimiento cambia según el producto | Se observa: 8,39 % en el producto 1 y 5,55 % en el 2 |
+| La tasa de incumplimiento cambia según el nivel educativo | Se observa: 11,01 % con estudios primarios y 8,97 % con secundarios |
+| Los datos de comportamiento mejoran mucho el modelo | No se cumple: la mejora es pequeña (de 0,214 a 0,245) |
+
+Las diferencias entre grupos son descriptivas y no demuestran causas.
+
+### Requisitos
+Funcionales:
+- Obtener para cada cliente evaluado una puntuación de riesgo, su decil y si queda marcado.
+- Consultar los indicadores de la cartera y filtrarlos por producto, sexo y ocupación.
+
+Técnicos:
+- Proceso en PySpark dentro de Docker.
+- Resultados reproducibles: semilla fija y los mismos clientes de prueba en cada ejecución.
+- Los datos no se suben al repositorio.
+
+### Criterios de éxito
+| Criterio | Resultado actual |
+|---|---|
+| Superar al scoring proactivo en PR-AUC sin que se solapen los intervalos | Cumplido: 0,201 a 0,228 frente a 0,153 a 0,174 |
+| Encontrar más incumplimientos que el scoring al revisar el 10 % de los clientes | Cumplido: 30 % frente a 24 % |
+| Que cualquiera pueda repetir los resultados siguiendo este README | Pendiente de probar desde cero |
+
+El modelo tiene límites: de cada 100 clientes marcados incumplen unos 25, se quedan sin detectar unos 70 de cada 100 incumplimientos y con los pensionistas detecta muy pocos.
+
+## Cómo ejecutar el proyecto
+
+### Antes de empezar
+Hace falta Docker. Copiar los ficheros originales en la carpeta `Data/`:
+- `Data/CLIENTS.csv`
+- `Data/BEHAVIOURAL.csv`
+
+### Todo el pipeline
+Desde la raíz del proyecto, en PowerShell. La primera vez, o si cambia `docker/requirements.txt`, hay que construir la imagen:
 
 ```powershell
 docker compose build
 ```
 
-Pipeline completo. Ejecuta los notebooks 01 a 05 solo si falta alguna de sus salidas en `Data/processed/`, y después el 06:
+Ejecuta los notebooks 01 a 05 solo si falta alguna de sus salidas en `Data/processed/`, y después el 06:
 
 ```powershell
 docker compose run --rm pyspark bash /home/jovyan/scripts/run_pipeline.sh
 ```
 
-Solo el notebook 06, si únicamente ha cambiado la exportación:
+Tarda entre 45 y 75 minutos, sobre todo por los modelos del notebook 05. Si un notebook falla, el proceso se para y muestra el error.
+
+Para repetir solo la exportación (unos 2 minutos):
 
 ```powershell
 docker compose run --rm pyspark bash /home/jovyan/scripts/run_pipeline.sh 06
 ```
 
-No hace falta abrir Jupyter. El notebook 06 tarda unos 2 minutos. El pipeline completo, entre 45 y 75 minutos, sobre todo por los modelos del notebook 05. Si un notebook falla, el script se para y muestra el error. Antes de lanzarlo hay que cerrar Tableau si tiene abierto algún `.hyper`, porque Windows no deja sobrescribirlo.
+### Notebooks
+| Notebook | Qué hace |
+|---|---|
+| `01_ingesta` | Carga los CSV |
+| `02_calidad` | Revisa y limpia los datos |
+| `03_integracion` | Une clientes y comportamiento |
+| `04_eda` | Análisis exploratorio y KPIs |
+| `05_ml` | Entrena y evalúa los modelos |
+| `06_export_tableau` | Genera los ficheros del dashboard |
 
-### Dónde están
-En `Data/tableau/`, que no se sube al repositorio:
+## Dashboard (Tableau Public)
+El notebook 06 deja los ficheros en `Data/tableau/`, que no se sube al repositorio:
 
 | Fichero | Una fila por | Contenido |
 |---|---|---|
-| `clientes.hyper` | cliente (162.977) | Tabla final del notebook 03 |
-| `predicciones.hyper` | cliente del conjunto de prueba (32.596) | Puntuación, decil de riesgo y marca del modelo del notebook 05 |
-| `tarjetas_mensual.hyper` | mes (96) | Tarjetas activas, saldo medio, pago medio y uso del límite (notebook 04, sección 7) |
-| `kpis.hyper` | KPI (8) | KPIs del notebook 04, sección 8 |
+| `clientes.csv` | cliente (162.977) | Tabla final del notebook 03 |
+| `predicciones.csv` | cliente de prueba (32.596) | Puntuación, decil de riesgo y marca del modelo |
+| `tarjetas_mensual.csv` | mes (96) | Tarjetas activas, saldo, pago y uso del límite |
+| `kpis.csv` | KPI (8) | KPIs del notebook 04 |
 
-Cada `.hyper` tiene un `.csv` con el mismo contenido, solo por si algún `.hyper` no se abre.
+Para abrirlos en Tableau Public:
+1. Conectar `clientes.csv` como fichero de texto.
+2. Añadir `predicciones.csv` y relacionarlo por `CLIENT_ID`. Solo cubre el 20 % de los clientes (el conjunto de prueba).
+3. Abrir `tarjetas_mensual.csv` como fuente aparte.
 
-### Abrirlos en Tableau
-1. Conectar > A un archivo > Más... y elegir `Data/tableau/clientes.hyper`.
-2. Añadir `predicciones.hyper` y relacionarlo con clientes por `CLIENT_ID` (clientes 1 — 0..1 predicciones). Las predicciones solo cubren el conjunto de prueba, el 20 % de los clientes. El resto sale con nulos en esos campos.
-3. `tarjetas_mensual.hyper` y `kpis.hyper` ya están agregados y no tienen `CLIENT_ID`. Se abren como fuentes de datos separadas.
-4. El libro se guarda como `.twb` (se versiona). Los `.twbx` no se suben porque llevan los datos dentro.
+El dashboard tiene dos páginas: visión general de la cartera y modelo de riesgo.
