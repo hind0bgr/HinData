@@ -163,3 +163,5 @@ Para abrirlos en Tableau Public:
 3. Abrir `tarjetas_mensual.csv` como fuente aparte.
 
 El dashboard tiene dos páginas: visión general de la cartera y modelo de riesgo.
+
+**Ver el dashboard:** [Visión general](https://public.tableau.com/app/profile/hind.bouguerra/viz/FinPlus-RiesgodeclientesHinData/Visingeneral) · [Modelo de riesgo](https://public.tableau.com/app/profile/hind.bouguerra/viz/FinPlus-RiesgodeclientesHinData/Modeloderiesgo)
