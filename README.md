@@ -58,7 +58,7 @@ Técnicos:
 |---|---|
 | Superar al scoring proactivo en PR-AUC sin que se solapen los intervalos | Cumplido: 0,201 a 0,228 frente a 0,153 a 0,174 |
 | Encontrar más incumplimientos que el scoring al revisar el 10 % de los clientes | Cumplido: 30 % frente a 24 % |
-| Que cualquiera pueda repetir los resultados siguiendo este README | Pendiente de probar desde cero |
+| Que cualquiera pueda repetir los resultados siguiendo este README | Cumplido: probado en una copia nueva del repositorio, con los mismos resultados |
 
 El modelo tiene límites: de cada 100 clientes marcados incumplen unos 25, se quedan sin detectar unos 70 de cada 100 incumplimientos y con los pensionistas detecta muy pocos.
 
@@ -142,7 +142,7 @@ Ejecuta los notebooks 01 a 05 solo si falta alguna de sus salidas en `Data/proce
 docker compose run --rm pyspark bash /home/jovyan/scripts/run_pipeline.sh
 ```
 
-Tarda entre 45 y 75 minutos, sobre todo por los modelos del notebook 05. Si un notebook falla, el proceso se para y muestra el error.
+Tarda entre 25 y 75 minutos según el ordenador, sobre todo por los modelos del notebook 05. Si un notebook falla, el proceso se para y muestra el error.
 
 Para repetir solo la exportación (unos 2 minutos):
 
