@@ -62,6 +62,19 @@ Técnicos:
 
 El modelo tiene límites: de cada 100 clientes marcados incumplen unos 25, se quedan sin detectar unos 70 de cada 100 incumplimientos y con los pensionistas detecta muy pocos.
 
+## Límites del modelo
+
+### Pensionistas
+El modelo casi no detecta los incumplimientos de los pensionistas. En el conjunto de prueba marca solo al 1,7 % de ellos y encuentra 7 de cada 100 de sus incumplimientos. Este grupo incumple menos que la media (5,1 % frente a 8,1 %), así que casi nunca llega al corte. Aun así, sus incumplimientos son alrededor de 1 de cada 9 del total.
+
+Por eso el modelo no debe ser el único criterio con los pensionistas: para ellos se mantiene la revisión que FinPlus ya hace. Antes de usarlo en serio habría que estudiar un corte propio para este grupo y comprobarlo con datos nuevos.
+
+### Sin validación en el tiempo
+Los datos no dicen cuándo ocurrió cada incumplimiento, así que los clientes de entrenamiento y de prueba se separan al azar. No sabemos cómo funcionará el modelo con clientes de más adelante. Si FinPlus guarda la fecha, el primer paso sería probarlo con un periodo posterior.
+
+### Las puntuaciones no son probabilidades
+El modelo sirve para ordenar a los clientes de más a menos riesgo. Una puntuación de 0,70 no significa que el cliente tenga un 70 % de probabilidad de incumplir. Para usarla así habría que calibrarlo.
+
 ## Arquitectura y organización
 
 ### Esquema
