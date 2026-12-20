@@ -6,3 +6,4 @@ services:
     volumes:
       - ./notebooks:/home/jovyan/work
       - ./Data:/home/jovyan/data
+      - ./scripts:/home/jovyan/scripts

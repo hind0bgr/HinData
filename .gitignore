@@ -15,6 +15,12 @@ Data/*.csv
 Data/raw/
 Data/processed/
 
+# Tableau: los extractos se generan con el notebook 06 y los libros empaquetados
+# llevan datos dentro. El libro .twb (solo XML, sin datos) sí se versiona.
+Data/tableau/
+*.hyper
+*.twbx
+
 # Material local de clase
 informacion/
 
