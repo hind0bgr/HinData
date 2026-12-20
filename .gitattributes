@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Los scripts de bash se ejecutan en el contenedor (Linux): siempre con fin de línea LF
+*.sh text eol=lf

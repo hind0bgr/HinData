@@ -7,22 +7,27 @@ venv/
 # Jupyter
 .ipynb_checkpoints/
 
-
+# Variables de entorno
 .env
 
-# Data
+# Datos (no se suben: brutos y generados por el pipeline)
 Data/*.csv
+Data/raw/
+Data/processed/
 
-# Excel / OneDrive
-~$*
+# Tableau: los extractos se generan con el notebook 06 y los libros empaquetados
+# llevan datos dentro. El libro .twb (solo XML, sin datos) sí se versiona.
+Data/tableau/
+*.hyper
+*.twbx
 
-# Editor y Windows
+# Material local de clase
+informacion/
+
+# Sistema / editores / OneDrive
+.DS_Store
 .vscode/
 desktop.ini
 Thumbs.db
-umbs.db
-desktop.ini
-
-# OneDrive 
 ~$*
 *.tmp
